@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Co-Star">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Co-Star Prompt Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Hanken+Grotesk:wght@400;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#121212; --panel:#171717; --line:#2a2a2a; --text:#f5f5f5; --mute:#8a8a8a;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --serif:"Instrument Serif","Times New Roman",Times,serif;
+  --sans:"Hanken Grotesk",-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#0a0a0a;color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:32px;grid-template-columns:1fr}
+@media(min-width:860px){.wrap{grid-template-columns:340px 1fr;align-items:start}.form{position:sticky;top:24px}}
+.form h1{font:400 28px/1.1 var(--serif);margin:0 0 20px}
+.form label{display:block;font:400 11px/1 var(--mono);letter-spacing:.08em;color:var(--mute);margin:18px 0 8px}
+.form input[type=text],.form textarea{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);font:400 15px/1.5 var(--sans);padding:10px 12px;border-radius:0;outline:none}
+.form input[type=text]:focus,.form textarea:focus,.form input[type=file]:focus-visible{border-color:#f5f5f5}
+.form textarea{resize:vertical;min-height:110px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair input{margin-bottom:8px}
+.form input[type=file]{color:var(--mute);font:400 12px var(--mono);max-width:100%}
+.stage{display:flex;justify-content:center}
+.phone{width:393px;max-width:100%;height:852px;background:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 0 1px var(--line);border-radius:44px;flex:none}
+.phone.exporting{box-shadow:none;border-radius:0}
+.status{position:absolute;top:0;left:0;right:0;height:58px;display:flex;justify-content:space-between;align-items:center;padding:0 32px 0 42px;font:600 17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Hanken Grotesk",sans-serif;color:#fff}
+.status .tl{display:flex;align-items:center;gap:5px}
+.status .r{display:flex;gap:6px;align-items:center}
+.form label.chk{display:flex;gap:8px;align-items:center;margin-top:16px}
+.bat{position:relative;width:25px;height:13px;border-radius:4.5px;background:#777;margin-right:2.5px;margin-left:1px}
+.bat::after{content:"";position:absolute;right:-2.5px;top:4.3px;width:1.6px;height:4.4px;background:#777;border-radius:0 1px 1px 0}
+.bat i{position:absolute;left:0;top:0;bottom:0;width:80%;background:#fff;border-radius:4.5px 0 0 4.5px}
+.bat b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 11.5px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Hanken Grotesk",sans-serif;color:#000;letter-spacing:-.02em}
+.logo{position:absolute;top:63px;left:30px;font:400 12.5px/1 var(--mono);letter-spacing:.02em}
+.scrollbar{position:absolute;right:3px;top:100px;width:3px;height:170px;background:#555;border-radius:2px}
+.avatar{position:absolute;top:138px;right:30px;width:85px;height:85px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 40% 30%,#555,#1c1c1c)}
+.avatar img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.content{position:absolute;top:240px;left:30px;right:30px}
+.eyebrow{font:400 12px/1 var(--mono);letter-spacing:.02em;text-transform:uppercase;margin:0}
+.headline{font:400 40px/1.08 var(--serif);letter-spacing:-.005em;margin:16px 0 0;overflow-wrap:anywhere}
+.body{font:400 13.5px/1.75 var(--sans);letter-spacing:.01em;margin:34px 0 0;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}
+.cols h4{font:400 11.5px/1 var(--mono);color:var(--mute);margin:0 0 9px;letter-spacing:.02em}
+.cols p{font:400 17px/27px var(--serif);margin:0;overflow-wrap:anywhere}
+.cta{display:inline-flex;align-items:center;gap:12px;margin-top:38px;background:#f5f5f5;color:#111;height:41px;padding:0 30px;font:400 12px var(--mono);letter-spacing:.06em}
+.band{position:absolute;left:0;right:0;top:718px;height:20px;background:#1f1f1f}
+.tabs{position:absolute;left:0;right:0;top:769px;height:83px;border-top:1px solid var(--line);display:flex;justify-content:space-between;padding:22px 27px 0;font:400 12px/1 var(--mono);color:var(--mute);letter-spacing:.02em}
+.tabs .on{color:#fff}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:140px;height:5px;border-radius:3px;background:#cfcfcf}
+.note{font:400 11px/1.5 var(--mono);color:var(--mute);margin-top:14px;min-height:16px}
+.btn{display:block;width:100%;margin-top:22px;background:#f5f5f5;color:#111;border:0;border-radius:0;height:44px;font:400 12px var(--mono);letter-spacing:.06em;cursor:pointer}
+.btn[hidden]{display:none}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);height:34px;margin-top:8px}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="form">
+    <h1>Prompt maker</h1>
+    <label for="hl">HEADLINE</label>
+    <input id="hl" type="text" value="Get it all off your chest.">
+    <label for="bd">PARAGRAPH</label>
+    <textarea id="bd">The words you’ve been swallowing are making you sick. Stop protecting everyone else from your honest opinion. Say what needs saying, even if your voice shakes. The relief will surprise you.</textarea>
+    <label>THREE DOS / THREE DON’TS</label>
+    <div class="pair">
+      <input type="text" class="do" value="Messy desk" aria-label="Do 1"><input type="text" class="dont" value="Ruminate" aria-label="Don’t 1">
+      <input type="text" class="do" value="Colorful annotations" aria-label="Do 2"><input type="text" class="dont" value="Flake" aria-label="Don’t 2">
+      <input type="text" class="do" value="Book clubs" aria-label="Do 3"><input type="text" class="dont" value="Deskjet printer" aria-label="Don’t 3">
+    </div>
+    <label for="tm">TIME</label>
+    <input id="tm" type="text" value="12:15" autocomplete="off">
+    <button type="button" class="btn ghost" id="nowBtn">USE CURRENT TIME</button>
+    <label for="bt">BATTERY %</label>
+    <input id="bt" type="text" inputmode="numeric" value="80" autocomplete="off">
+    <label for="sg">SIGNAL BARS (0 TO 4)</label>
+    <input id="sg" type="text" inputmode="numeric" value="2" autocomplete="off">
+    <label class="chk"><input id="bellOn" type="checkbox" checked> SILENT MODE BELL</label>
+    <label for="eb">SMALL LABEL</label>
+    <input id="eb" type="text" value="Your day at a glance">
+    <label for="ph">PROFILE PHOTO</label>
+    <input id="ph" type="file" accept="image/*">
+    <button type="button" class="btn" id="exp" hidden>SAVE AS IMAGE</button>
+    <div class="note" id="msg"></div>
+  </div>
+
+  <div class="stage">
+    <div class="phone" id="phone">
+      <div class="status">
+        <span class="tl"><span id="pTime">12:15</span><svg id="bell" width="15" height="16" viewBox="0 0 14 15" aria-hidden="true"><path fill="#fff" d="M7 .6a1 1 0 0 1 1 1v.4c2 .5 3.3 2.1 3.3 4.2v2.4c0 .9.5 1.6 1.2 2.2.3.3.1.8-.3.8H1.8c-.4 0-.6-.5-.3-.8.7-.6 1.2-1.3 1.2-2.2V6.2C2.7 4.1 4 2.5 6 2v-.4a1 1 0 0 1 1-1zM5.5 12.6h3a1.5 1.5 0 0 1-3 0z"/><path d="M1.2 1.2l11.6 12.4" stroke="#121212" stroke-width="3.4" stroke-linecap="round"/><path d="M1.2 1.2l11.6 12.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        <span class="r">
+          <svg id="sig" width="19" height="12" viewBox="0 0 19 12" fill="#fff" aria-hidden="true"><rect x="0" y="7.5" width="4" height="4.5" rx="1.2"/><rect x="5" y="5" width="4" height="7" rx="1.2"/><rect x="10" y="2.5" width="4" height="9.5" rx="1.2"/><rect x="15" y="0" width="4" height="12" rx="1.2"/></svg>
+          <svg width="18" height="13" viewBox="0 0 18 13" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"><path d="M1.9 4.9A10 10 0 0 1 16.1 4.9"/><path d="M4.5 7.5A6.4 6.4 0 0 1 13.5 7.5"/></g><path fill="#fff" d="M9 12.3L6.4 9.7a3.7 3.7 0 0 1 5.2 0z" stroke="#fff" stroke-width=".8" stroke-linejoin="round"/></svg>
+          <span class="bat"><i id="batFill"></i><b id="batNum">80</b></span>
+        </span>
+      </div>
+      <div class="logo">CO — STAR</div>
+      <div class="scrollbar"></div>
+      <div class="avatar"><img id="avImg" alt="" hidden></div>
+      <div class="content">
+        <p class="eyebrow" id="pEb"></p>
+        <h2 class="headline" id="pHl"></h2>
+        <p class="body" id="pBd"></p>
+        <div class="cols">
+          <div><h4>Do</h4><p class="pdo"></p><p class="pdo"></p><p class="pdo"></p></div>
+          <div><h4>Don’t</h4><p class="pdont"></p><p class="pdont"></p><p class="pdont"></p></div>
+        </div>
+        <div class="cta">DIVE DEEPER <svg width="8" height="12" viewBox="0 0 8 12" fill="none" stroke="#111" stroke-width="1.6" aria-hidden="true"><path d="M1.5 1.5L6 6l-4.5 4.5"/></svg></div>
+      </div>
+      <div class="band"></div>
+      <div class="tabs"><span class="on">HOME</span><span>FRIENDS</span><span>VOID</span><span>SHOP</span><span>YOU</span></div>
+      <div class="home"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  function sync(){
+    $("#pEb").textContent=$("#eb").value;
+    $("#pTime").textContent=$("#tm").value;
+    var b=parseInt($("#bt").value,10);b=isNaN(b)?0:Math.max(0,Math.min(100,b));
+    var bf=$("#batFill");
+    $("#batNum").textContent=b;
+    bf.style.width=b+"%";
+    bf.style.background=b<=20?"#ff3b30":"#fff";
+    bf.style.borderRadius=b>=96?"4.5px":"4.5px 0 0 4.5px";
+    var s=parseInt($("#sg").value,10);s=isNaN(s)?4:Math.max(0,Math.min(4,s));
+    document.querySelectorAll("#sig rect").forEach(function(r,i){r.setAttribute("opacity",i<s?"1":".35")});
+    $("#bell").style.display=$("#bellOn").checked?"":"none";
+    $("#pHl").textContent=$("#hl").value;
+    $("#pBd").textContent=$("#bd").value;
+    document.querySelectorAll(".do").forEach(function(el,i){document.querySelectorAll(".pdo")[i].textContent=el.value});
+    document.querySelectorAll(".dont").forEach(function(el,i){document.querySelectorAll(".pdont")[i].textContent=el.value});
+  }
+  document.querySelectorAll(".form input[type=text],.form textarea").forEach(function(el){el.addEventListener("input",sync)});
+  $("#ph").addEventListener("change",function(e){
+    var f=e.target.files&&e.target.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){
+      var im=$("#avImg"),img=new Image();
+      img.onload=function(){
+        var s=Math.min(img.width,img.height),c=document.createElement("canvas");
+        c.width=c.height=340;
+        var x=c.getContext("2d");
+        x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,340,340);
+        var d=x.getImageData(0,0,340,340),p=d.data;
+        for(var i=0;i<p.length;i+=4){var g=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];g=(g-128)*1.05+128;g=g<0?0:g>255?255:g;p[i]=p[i+1]=p[i+2]=g}
+        x.putImageData(d,0,0);
+        im.src=c.toDataURL("image/jpeg",0.92);im.hidden=false;
+      };
+      img.src=r.result;
+    };
+    r.readAsDataURL(f);
+  });
+  $("#bellOn").addEventListener("change",sync);
+  function msg(t){$("#msg").textContent=t}
+  function nowStr(){var d=new Date(),h=d.getHours()%12||12,m=d.getMinutes();return h+":"+(m<10?"0":"")+m}
+  var manual=false,tm=$("#tm");
+  tm.value=nowStr();
+  tm.addEventListener("input",function(){manual=true});
+  $("#nowBtn").addEventListener("click",function(){manual=false;tm.value=nowStr();sync()});
+  setInterval(function(){if(!manual){var v=nowStr();if(tm.value!==v){tm.value=v;sync()}}},1000);
+  if(navigator.getBattery){navigator.getBattery().then(function(b){$("#bt").value=Math.round(b.level*100);sync()}).catch(function(){})}
+  var ex=$("#exp"),dl=null;
+  if(window.claude&&claude.use){claude.use("downloads").then(function(d){dl=d;ex.hidden=!d}).catch(function(){})}else{dl={save:function(o){var f=new File([o.data],o.filename,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){return navigator.share({files:[f]})}var a=document.createElement("a");a.href=URL.createObjectURL(o.data);a.download=o.filename;document.body.appendChild(a);a.click();a.remove();return Promise.resolve()}};ex.hidden=false}
+  ex.addEventListener("click",function(){
+    if(!dl||typeof html2canvas!=="function"){msg("Saving isn’t available here. Screenshot the preview instead.");return}
+    var p=$("#phone");
+    msg("Rendering…");
+    p.classList.add("exporting");
+    (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve())
+      .then(function(){return html2canvas(p,{scale:3,backgroundColor:"#121212",useCORS:true})})
+      .then(function(c){p.classList.remove("exporting");return new Promise(function(res){c.toBlob(res,"image/png")})})
+      .then(function(b){return dl.save({filename:"costar-prompt.png",data:b})})
+      .then(function(){msg("Saved.")})
+      .catch(function(e){p.classList.remove("exporting");msg(e&&(e.code==="declined"||e.name==="AbortError")?"Save cancelled.":"Export failed. Screenshot the preview instead.")});
+  });
+  sync();
+})();
+</script>
+</body>
+</html>
